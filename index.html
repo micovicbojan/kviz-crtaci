@@ -178,7 +178,7 @@ const CARTOONS = {
 };
 const LEVELS = {
   mladji:  { n: 'Mlađi', sub: 'do 6 god.', pref: [1, 2, 3], jokers: 3 },
-  stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1 },
+  stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1, skip: ['blui', 'pepa', 'sape'] },
   odrasli: { n: 'Odrasli', sub: 'mame i tate', pref: [3, 2, 1], jokers: 0 }
 };
 const SHAPES = ['Krug', 'Kvadrat', 'Trougao'];
@@ -230,8 +230,11 @@ function startGame() {
 function drawQuestion() {
   const p = current();
   const pool = QS.map((q, i) => i).filter(i => !state.used.includes(i) && state.cartoons.includes(QS[i].c));
-  const other = pool.filter(i => QS[i].c !== state.lastCartoon);
-  const c = other.length ? other : pool;
+  const skip = LEVELS[p.level].skip || [];
+  const mine = pool.filter(i => !skip.includes(QS[i].c));
+  const base = mine.length ? mine : pool;
+  const other = base.filter(i => QS[i].c !== state.lastCartoon);
+  const c = other.length ? other : base;
   const pick = c.length ? c[rand(c.length)] : null;
   if (pick === null) { state.phase = 'end'; state.cur = null; return; }
   state.cur = { q: pick, order: shuffle([0, 1, 2]), picked: null, hidden: null, bonus: 0 };
@@ -300,7 +303,7 @@ function viewSetup() {
   <section class="panel">
     <h2>Kako se boduje</h2>
     <ul class="rules">
-      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Pitanja su ista za sve, bez obzira na uzrast.</span></li>
+      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Pitanja su iste težine za sve. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</span></li>
       <li><b class="pts">+${STREAK_BONUS}</b><span>bonus za niz: svaki treći tačan odgovor zaredom.</span></li>
       <li><b class="pts">0</b><span>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</span></li>
       <li><b class="pts">½</b><span>pomoć: uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</span></li>

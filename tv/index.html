@@ -103,7 +103,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   var TOON_KEYS = ['blui', 'barba', 'gabi', 'sape', 'magicni', 'ulica', 'pepa', 'sestre', 'vinks'];
   var LEVELS = {
     mladji: { n: 'Mlađi', sub: 'do 6 god.', pref: [1, 2, 3], jokers: 3 },
-    stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1 },
+    stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1, skip: ['blui', 'pepa', 'sape'] },
     odrasli: { n: 'Odrasli', sub: 'mame i tate', pref: [3, 2, 1], jokers: 0 }
   };
   var LEVEL_KEYS = ['mladji', 'stariji', 'odrasli'];
@@ -165,12 +165,14 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     drawQuestion();
   }
   function drawQuestion() {
-    var c = [], other = [], pick = null;
-    for (var i = 0; i < QS.length; i++) {
+    var c = [], all = [], other = [], pick = null, skip = LEVELS[current().level].skip || [], i;
+    for (i = 0; i < QS.length; i++) {
       if (has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
-      c.push(i);
-      if (QS[i].c !== state.lastCartoon) other.push(i);
+      all.push(i);
+      if (!has(skip, QS[i].c)) c.push(i);
     }
+    if (!c.length) c = all;
+    for (i = 0; i < c.length; i++) if (QS[c[i]].c !== state.lastCartoon) other.push(c[i]);
     if (other.length) c = other;
     if (c.length) pick = c[rand(c.length)];
     if (pick === null) { state.phase = 'end'; state.cur = null; return; }
@@ -230,7 +232,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     }
     h += '<p class="hint">Izaberite crtać da ga izbacite iz partije ili vratite.</p></div>';
     h += '<div class="panel"><h2>Kako se boduje</h2><ul class="rules">' +
-      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Pitanja su ista za sve, bez obzira na uzrast.</li>' +
+      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Pitanja su iste težine za sve. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</li>' +
       '<li><b>+' + STREAK_BONUS + '</b>bonus za niz: svaki treći tačan odgovor zaredom.</li>' +
       '<li><b>0</b>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</li>' +
       '<li><b>½</b>pomoć uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</li></ul></div>';
