@@ -230,15 +230,9 @@ function startGame() {
 function drawQuestion() {
   const p = current();
   const pool = QS.map((q, i) => i).filter(i => !state.used.includes(i) && state.cartoons.includes(QS[i].c));
-  let pick = null;
-  for (const d of LEVELS[p.level].pref) {
-    let c = pool.filter(i => QS[i].d === d);
-    if (!c.length) continue;
-    const other = c.filter(i => QS[i].c !== state.lastCartoon);
-    if (other.length) c = other;
-    pick = c[rand(c.length)];
-    break;
-  }
+  const other = pool.filter(i => QS[i].c !== state.lastCartoon);
+  const c = other.length ? other : pool;
+  const pick = c.length ? c[rand(c.length)] : null;
   if (pick === null) { state.phase = 'end'; state.cur = null; return; }
   state.cur = { q: pick, order: shuffle([0, 1, 2]), picked: null, hidden: null, bonus: 0 };
 }
@@ -276,7 +270,7 @@ function viewSetup() {
     <div class="player-row">
       <input id="player-name-${i}" data-name="${i}" value="${esc(p.name)}" maxlength="18" aria-label="Ime igrača ${i + 1}" autocomplete="off">
       <button class="btn small ghost" data-remove="${i}" ${state.players.length < 2 ? 'disabled' : ''} aria-label="Ukloni igrača ${esc(p.name)}">Ukloni</button>
-      <div class="seg" role="group" aria-label="Uzrast">
+      <div class="seg" role="group" aria-label="Uzrast (određuje broj pomoći)">
         ${Object.entries(LEVELS).map(([k, l]) => `<button data-level="${i}:${k}" aria-pressed="${p.level === k}">${l.n} · ${l.sub}</button>`).join('')}
       </div>
     </div>`).join('');
@@ -288,7 +282,7 @@ function viewSetup() {
   return `
   <header class="masthead">
     <h1>Kviz o crtaćima</h1>
-    <p>${QS.length} pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom na jednom uređaju, a svako dobija pitanja za svoj uzrast.</p>
+    <p>${QS.length} pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom na jednom uređaju, a svi dobijaju pitanja iz istog špila.</p>
   </header>
   <section class="panel">
     <h2>Ko igra?</h2>
@@ -306,7 +300,7 @@ function viewSetup() {
   <section class="panel">
     <h2>Kako se boduje</h2>
     <ul class="rules">
-      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Svi dobijaju isto, jer mlađi dobijaju laka pitanja, stariji srednja, a odrasli teška.</span></li>
+      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Pitanja su ista za sve, bez obzira na uzrast.</span></li>
       <li><b class="pts">+${STREAK_BONUS}</b><span>bonus za niz: svaki treći tačan odgovor zaredom.</span></li>
       <li><b class="pts">0</b><span>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</span></li>
       <li><b class="pts">½</b><span>pomoć: uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</span></li>

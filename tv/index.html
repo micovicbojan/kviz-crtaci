@@ -165,17 +165,14 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     drawQuestion();
   }
   function drawQuestion() {
-    var p = current(), pref = LEVELS[p.level].pref, pick = null;
-    for (var k = 0; k < pref.length && pick === null; k++) {
-      var c = [], other = [];
-      for (var i = 0; i < QS.length; i++) {
-        if (QS[i].d !== pref[k] || has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
-        c.push(i);
-        if (QS[i].c !== state.lastCartoon) other.push(i);
-      }
-      if (other.length) c = other;
-      if (c.length) pick = c[rand(c.length)];
+    var c = [], other = [], pick = null;
+    for (var i = 0; i < QS.length; i++) {
+      if (has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
+      c.push(i);
+      if (QS[i].c !== state.lastCartoon) other.push(i);
     }
+    if (other.length) c = other;
+    if (c.length) pick = c[rand(c.length)];
     if (pick === null) { state.phase = 'end'; state.cur = null; return; }
     state.cur = { q: pick, order: shuffle([0, 1, 2]), picked: null, hidden: null, bonus: 0 };
   }
@@ -208,7 +205,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   function viewSetup() {
     fixRounds();
     var max = maxRounds(), h = '', i, k;
-    h += '<h1>Kviz o crtaćima</h1><p>' + QS.length + ' pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svako dobija pitanja za svoj uzrast.</p>';
+    h += '<h1>Kviz o crtaćima</h1><p>' + QS.length + ' pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svi dobijaju pitanja iz istog špila.</p>';
     h += '<div class="panel"><h2>Ko igra?</h2>';
     for (i = 0; i < state.players.length; i++) {
       var p = state.players[i];
@@ -233,7 +230,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     }
     h += '<p class="hint">Izaberite crtać da ga izbacite iz partije ili vratite.</p></div>';
     h += '<div class="panel"><h2>Kako se boduje</h2><ul class="rules">' +
-      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Mlađi dobijaju laka pitanja, stariji srednja, a odrasli teška.</li>' +
+      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Pitanja su ista za sve, bez obzira na uzrast.</li>' +
       '<li><b>+' + STREAK_BONUS + '</b>bonus za niz: svaki treći tačan odgovor zaredom.</li>' +
       '<li><b>0</b>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</li>' +
       '<li><b>½</b>pomoć uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</li></ul></div>';
