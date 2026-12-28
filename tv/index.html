@@ -64,6 +64,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
 .s0 .shape { width: 48px; height: 48px; background: #fff; border-radius: 50%; }
 .s1 .shape { width: 44px; height: 44px; background: #fff; border-radius: 7px; }
 .s2 .shape { width: 0; height: 0; border-left: 26px solid transparent; border-right: 26px solid transparent; border-bottom: 46px solid #fff; }
+.ans .sub { display: block; font-size: 0.6em; font-weight: 500; }
 .ans.dim { opacity: 0.35; box-shadow: none; }
 .ans.gone { visibility: hidden; }
 .ans.right { outline: 6px solid #128a4a; outline-offset: 3px; }
@@ -86,6 +87,8 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
 <body>
 <div id="app"><div class="panel">Učitavanje kviza…</div></div>
 <script src="../questions.js"></script>
+<script src="../questions-rekordi.js"></script>
+<script src="../questions-znanje.js"></script>
 <script>
 (function () {
   'use strict';
@@ -101,6 +104,17 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     vinks: { n: 'Vinks', col: '#ff5fd2' }
   };
   var TOON_KEYS = ['blui', 'barba', 'gabi', 'sape', 'magicni', 'ulica', 'pepa', 'sestre', 'vinks'];
+  var RULE_AGE = 'Pitanja su prilagođena uzrastu: mlađi dobijaju laka, stariji srednja, a odrasli teška.';
+  var QUIZZES = {
+    crtaci: { n: 'Crtaći', desc: 'Blui, Pepa, Vinks i još šest crtaća.', catTitle: 'Crtaći', cats: CARTOONS, keys: TOON_KEYS,
+      rule: 'Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.' },
+    rekordi: { n: 'Rekordi', desc: 'Najveće, najbrže, najduže i najstarije na svetu.', catTitle: 'Oblasti', cats: { ziv: { n: 'Životinje i biljke', col: '#7dd957' }, zem: { n: 'Planeta Zemlja', col: '#2f7de1' }, sve: { n: 'Svemir', col: '#6c43d6' }, lju: { n: 'Ljudi i građevine', col: '#f08a24' }, spo: { n: 'Sport', col: '#d63b2f' } }, keys: ['ziv', 'zem', 'sve', 'lju', 'spo'], rule: RULE_AGE },
+    znanje: { n: 'Opšte znanje', desc: 'Priroda, geografija, telo, nauka i svet oko nas.', catTitle: 'Oblasti', cats: { pri: { n: 'Priroda', col: '#7dd957' }, geo: { n: 'Geografija', col: '#2f7de1' }, tel: { n: 'Ljudsko telo', col: '#ffb3c7' }, nau: { n: 'Nauka i brojevi', col: '#6c43d6' }, kul: { n: 'Kultura i istorija', col: '#f08a24' }, sva: { n: 'Svakodnevica i sport', col: '#1e8a7a' } }, keys: ['pri', 'geo', 'tel', 'nau', 'kul', 'sva'], rule: RULE_AGE }
+  };
+  var QUIZ_KEYS = ['crtaci', 'rekordi', 'znanje'];
+  function quizOf(q) { return q.k || 'crtaci'; }
+  function cats() { return QUIZZES[state.quiz].cats; }
+  function catKeys() { return QUIZZES[state.quiz].keys; }
   var LEVELS = {
     mladji: { n: 'Mlađi', sub: 'do 6 god.', pref: [1, 2, 3], jokers: 3 },
     stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1, skip: ['blui', 'pepa', 'sape'] },
@@ -116,7 +130,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
 
   function fresh() {
     return {
-      phase: 'setup',
+      phase: 'home', quiz: 'crtaci',
       players: [
         { name: 'Mlađa sestra', level: 'mladji' },
         { name: 'Starija sestra', level: 'stariji' },
@@ -139,7 +153,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
   function poolSize() {
     var n = 0;
-    for (var i = 0; i < QS.length; i++) if (has(state.cartoons, QS[i].c)) n++;
+    for (var i = 0; i < QS.length; i++) if (quizOf(QS[i]) === state.quiz && has(state.cartoons, QS[i].c)) n++;
     return n;
   }
   function maxRounds() { return Math.floor(poolSize() / state.players.length); }
@@ -167,9 +181,15 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   function drawQuestion() {
     var c = [], all = [], other = [], pick = null, skip = LEVELS[current().level].skip || [], easy = current().level === 'mladji', i;
     for (i = 0; i < QS.length; i++) {
-      if (has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
+      if (has(state.used, i) || !has(state.cartoons, QS[i].c) || quizOf(QS[i]) !== state.quiz) continue;
       all.push(i);
-      if (!has(skip, QS[i].c) && (QS[i].d === 1) === easy) c.push(i);
+      if (state.quiz === 'crtaci' && !has(skip, QS[i].c) && (QS[i].d === 1) === easy) c.push(i);
+    }
+    if (state.quiz !== 'crtaci') {
+      var pref = LEVELS[current().level].pref;
+      for (var k = 0; k < pref.length && !c.length; k++) {
+        for (i = 0; i < all.length; i++) if (QS[all[i]].d === pref[k]) c.push(all[i]);
+      }
     }
     if (!c.length) c = all;
     for (i = 0; i < c.length; i++) if (QS[c[i]].c !== state.lastCartoon) other.push(c[i]);
@@ -207,7 +227,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   function viewSetup() {
     fixRounds();
     var max = maxRounds(), h = '', i, k;
-    h += '<h1>Kviz o crtaćima</h1><p>300 pitanja i još ' + (QS.length - 300) + ' lakih za najmlađe, iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svi dobijaju pitanja iz istog špila.</p>';
+    h += '<h1>' + QUIZZES[state.quiz].n + '</h1><p>' + poolSize() + ' pitanja u izabranim oblastima, po tri ponuđena odgovora. Igrate redom.</p>';
     h += '<div class="panel"><h2>Ko igra?</h2>';
     for (i = 0; i < state.players.length; i++) {
       var p = state.players[i];
@@ -225,23 +245,33 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
       var r = ROUND_OPTIONS[i];
       h += '<button class="pill' + (state.rounds === r ? ' on' : '') + '" data-act="rounds" data-v="' + r + '"' + (r > max ? ' disabled' : '') + '>' + r + '</button>';
     }
-    h += '<p class="hint">Ukupno ' + totalTurns() + ' pitanja u ovoj partiji.</p><h2>Crtaći</h2>';
-    for (i = 0; i < TOON_KEYS.length; i++) {
-      var t = CARTOONS[TOON_KEYS[i]];
-      h += '<button class="pill' + (has(state.cartoons, TOON_KEYS[i]) ? '' : ' off') + '" data-act="toon" data-v="' + TOON_KEYS[i] + '"><span class="dot" style="background:' + t.col + '"></span>' + t.n + '</button>';
+    h += '<p class="hint">Ukupno ' + totalTurns() + ' pitanja u ovoj partiji.</p><h2>' + QUIZZES[state.quiz].catTitle + '</h2>';
+    for (i = 0; i < catKeys().length; i++) {
+      var t = cats()[catKeys()[i]];
+      h += '<button class="pill' + (has(state.cartoons, catKeys()[i]) ? '' : ' off') + '" data-act="toon" data-v="' + catKeys()[i] + '"><span class="dot" style="background:' + t.col + '"></span>' + t.n + '</button>';
     }
-    h += '<p class="hint">Izaberite crtać da ga izbacite iz partije ili vratite.</p></div>';
+    h += '<p class="hint">Izaberite da izbacite iz partije ili vratite.</p></div>';
     h += '<div class="panel"><h2>Kako se boduje</h2><ul class="rules">' +
-      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</li>' +
+      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. ' + QUIZZES[state.quiz].rule + '</li>' +
       '<li><b>+' + STREAK_BONUS + '</b>bonus za niz: svaki treći tačan odgovor zaredom.</li>' +
       '<li><b>0</b>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</li>' +
       '<li><b>½</b>pomoć uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</li></ul></div>';
-    h += '<button class="btn primary" id="main-btn" data-act="start"' + (max < 1 ? ' disabled' : '') + '>Počni kviz</button>';
+    h += '<button class="btn primary" id="main-btn" data-act="start"' + (max < 1 ? ' disabled' : '') + '>Počni kviz</button><button class="btn" data-act="home">Promeni kviz</button>';
+    return h;
+  }
+
+  function viewHome() {
+    var h = '<h1>Porodični kviz</h1><p>Izaberite kviz. Pitanja su prilagođena uzrastu igrača. Na daljinskom: tasteri 1, 2 i 3.</p>';
+    for (var i = 0; i < QUIZ_KEYS.length; i++) {
+      var z = QUIZZES[QUIZ_KEYS[i]], n = 0;
+      for (var j = 0; j < QS.length; j++) if (quizOf(QS[j]) === QUIZ_KEYS[i]) n++;
+      h += '<button class="ans s' + i + '" data-act="quiz" data-v="' + QUIZ_KEYS[i] + '"><span class="num">' + (i + 1) + '</span><span class="mark"><span class="shape"></span></span><span class="txt">' + z.n + '<small class="sub">' + z.desc + ' ' + n + ' pitanja.</small></span></button>';
+    }
     return h;
   }
 
   function viewPlay() {
-    var c = state.cur, q = QS[c.q], p = current(), toon = CARTOONS[q.c];
+    var c = state.cur, q = QS[c.q], p = current(), toon = cats()[q.c];
     var done = c.picked !== null, correctIdx = c.order.indexOf(0), i, h = '<div class="scores">';
     for (i = 0; i < state.players.length; i++) {
       h += '<div class="score' + (i === state.turn % state.players.length ? ' on' : '') + '"><span class="pt">' + state.players[i].score + '</span><span class="nm">' + esc(state.players[i].name) + '</span></div>';
@@ -281,12 +311,12 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     var head = names.length > 1 ? 'Nerešeno! Pobednici: ' + names.join(' i ') : 'Pobednik: ' + names[0] + '!';
     return '<h1>' + head + '</h1><p>Sa ' + top + ' ' + plural(top) + ' na vrhu table.</p>' +
       '<div class="panel"><h2>Konačan poredak</h2><ol class="podium">' + rows + '</ol></div>' +
-      '<button class="btn primary" id="main-btn" data-act="again">Nova partija</button><button class="btn" data-act="setup">Promeni igrače</button>';
+      '<button class="btn primary" id="main-btn" data-act="again">Nova partija</button><button class="btn" data-act="setup">Promeni igrače</button><button class="btn" data-act="home">Drugi kviz</button>';
   }
 
   function render(focusMain) {
     if (state.phase === 'play' && !state.cur) state.phase = 'end';
-    app.innerHTML = state.phase === 'setup' ? viewSetup() : state.phase === 'play' ? viewPlay() : viewEnd();
+    app.innerHTML = state.phase === 'home' ? viewHome() : state.phase === 'setup' ? viewSetup() : state.phase === 'play' ? viewPlay() : viewEnd();
     save();
     if (focusMain) {
       var b = document.getElementById('main-btn') || app.querySelector('.ans:not([disabled])');
@@ -305,6 +335,8 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
       if (idx !== -1) { if (state.cartoons.length === 1) return; state.cartoons.splice(idx, 1); }
       else state.cartoons.push(v);
     }
+    else if (a === 'quiz') { state.quiz = v; state.cartoons = catKeys().slice(); state.phase = 'setup'; }
+    else if (a === 'home') state.phase = 'home';
     else if (a === 'start' || a === 'again') startGame();
     else if (a === 'answer') { if (!answer(+v)) return; }
     else if (a === 'joker') useJoker();
@@ -314,7 +346,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     else if (a === 'quitYes') { state.phase = 'end'; state.cur = null; }
     else if (a === 'setup') state.phase = 'setup';
     else return;
-    var jump = a === 'start' || a === 'again' || a === 'next' || a === 'answer' || a === 'quitYes';
+    var jump = a === 'quiz' || a === 'home' || a === 'start' || a === 'again' || a === 'next' || a === 'answer' || a === 'quitYes';
     render(jump);
     if (a === 'start' || a === 'again' || a === 'next') window.scrollTo(0, 0);
   }
@@ -331,6 +363,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   });
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode, inInput = e.target && e.target.tagName === 'INPUT';
+    if (state.phase === 'home' && k >= 49 && k <= 51) { act('quiz', QUIZ_KEYS[k - 49]); e.preventDefault(); return; }
     if (state.phase === 'play' && !inInput) {
       var n = k >= 49 && k <= 51 ? k - 49 : (k >= 97 && k <= 99 ? k - 97 : -1);
       if (n !== -1) { act('answer', String(n)); e.preventDefault(); return; }
@@ -357,6 +390,10 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     }
   }
   state = valid ? saved : fresh();
+  if (!state.quiz || !QUIZZES[state.quiz]) { state.quiz = 'crtaci'; if (state.phase === 'setup') state.phase = 'home'; }
+  var keep = [];
+  for (var ci = 0; ci < state.cartoons.length; ci++) if (cats()[state.cartoons[ci]]) keep.push(state.cartoons[ci]);
+  state.cartoons = keep.length ? keep : catKeys().slice();
   if (!QS.length) app.innerHTML = '<div class="panel">Pitanja nisu učitana. Osvežite stranicu.</div>';
   else render(true);
 })();

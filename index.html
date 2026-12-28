@@ -134,6 +134,8 @@ button { cursor: pointer; }
 .s1 .shape { border-radius: 7px; width: 40px; height: 40px; }
 .s2 .shape { clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
 .ans[disabled] { cursor: default; }
+.ans.quiz b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.5em; }
+.ans.quiz small { display: block; font-size: 0.75em; font-weight: 500; }
 .ans.dim { opacity: 0.35; box-shadow: none; }
 .ans.gone { visibility: hidden; }
 .ans.right { outline: 5px solid var(--good); outline-offset: 3px; animation: pop 0.35s; }
@@ -164,6 +166,8 @@ button { cursor: pointer; }
 <body>
 <main id="app"></main>
 <script src="questions.js"></script>
+<script src="questions-rekordi.js"></script>
+<script src="questions-znanje.js"></script>
 <script>
 const CARTOONS = {
   blui:    { n: 'Blui', col: '#2f7de1' },
@@ -176,6 +180,16 @@ const CARTOONS = {
   sestre:  { n: 'Sestre', col: '#f08a24' },
   vinks:   { n: 'Vinks', col: '#ff5fd2' }
 };
+const QUIZZES = {
+  crtaci: { n: 'Crtaći', desc: 'Blui, Pepa, Vinks i još šest crtaća.', catTitle: 'Crtaći', cats: CARTOONS,
+    rule: 'Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.' },
+  rekordi: { n: 'Rekordi', desc: 'Najveće, najbrže, najduže i najstarije na svetu.', catTitle: 'Oblasti', cats: { ziv: { n: 'Životinje i biljke', col: '#7dd957' }, zem: { n: 'Planeta Zemlja', col: '#2f7de1' }, sve: { n: 'Svemir', col: '#6c43d6' }, lju: { n: 'Ljudi i građevine', col: '#f08a24' }, spo: { n: 'Sport', col: '#d63b2f' } },
+    rule: 'Pitanja su prilagođena uzrastu: mlađi dobijaju laka, stariji srednja, a odrasli teška.' },
+  znanje: { n: 'Opšte znanje', desc: 'Priroda, geografija, telo, nauka i svet oko nas.', catTitle: 'Oblasti', cats: { pri: { n: 'Priroda', col: '#7dd957' }, geo: { n: 'Geografija', col: '#2f7de1' }, tel: { n: 'Ljudsko telo', col: '#ffb3c7' }, nau: { n: 'Nauka i brojevi', col: '#6c43d6' }, kul: { n: 'Kultura i istorija', col: '#f08a24' }, sva: { n: 'Svakodnevica i sport', col: '#1e8a7a' } },
+    rule: 'Pitanja su prilagođena uzrastu: mlađi dobijaju laka, stariji srednja, a odrasli teška.' }
+};
+const quizOf = q => q.k || 'crtaci';
+const cats = () => QUIZZES[state.quiz].cats;
 const LEVELS = {
   mladji:  { n: 'Mlađi', sub: 'do 6 god.', pref: [1, 2, 3], jokers: 3 },
   stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1, skip: ['blui', 'pepa', 'sape'] },
@@ -191,7 +205,8 @@ let state;
 
 function fresh() {
   return {
-    phase: 'setup',
+    phase: 'home',
+    quiz: 'crtaci',
     players: [
       { name: 'Mlađa sestra', level: 'mladji' },
       { name: 'Starija sestra', level: 'stariji' },
@@ -207,7 +222,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const rand = n => Math.floor(Math.random() * n);
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
-function poolSize() { return QS.filter(q => state.cartoons.includes(q.c)).length; }
+function poolSize() { return QS.filter(q => quizOf(q) === state.quiz && state.cartoons.includes(q.c)).length; }
 function maxRounds() { return Math.floor(poolSize() / state.players.length); }
 function fixRounds() {
   const max = maxRounds();
@@ -229,10 +244,18 @@ function startGame() {
 }
 function drawQuestion() {
   const p = current();
-  const pool = QS.map((q, i) => i).filter(i => !state.used.includes(i) && state.cartoons.includes(QS[i].c));
-  const skip = LEVELS[p.level].skip || [];
-  const easy = p.level === 'mladji';
-  const mine = pool.filter(i => !skip.includes(QS[i].c) && (QS[i].d === 1) === easy);
+  const pool = QS.map((q, i) => i).filter(i => !state.used.includes(i) && quizOf(QS[i]) === state.quiz && state.cartoons.includes(QS[i].c));
+  let mine = [];
+  if (state.quiz === 'crtaci') {
+    const skip = LEVELS[p.level].skip || [];
+    const easy = p.level === 'mladji';
+    mine = pool.filter(i => !skip.includes(QS[i].c) && (QS[i].d === 1) === easy);
+  } else {
+    for (const d of LEVELS[p.level].pref) {
+      mine = pool.filter(i => QS[i].d === d);
+      if (mine.length) break;
+    }
+  }
   const base = mine.length ? mine : pool;
   const other = base.filter(i => QS[i].c !== state.lastCartoon);
   const c = other.length ? other : base;
@@ -278,15 +301,15 @@ function viewSetup() {
         ${Object.entries(LEVELS).map(([k, l]) => `<button data-level="${i}:${k}" aria-pressed="${p.level === k}">${l.n} · ${l.sub}</button>`).join('')}
       </div>
     </div>`).join('');
-  const toons = Object.entries(CARTOONS).map(([k, c]) => {
-    const n = QS.filter(q => q.c === k).length;
+  const toons = Object.entries(cats()).map(([k, c]) => {
+    const n = QS.filter(q => quizOf(q) === state.quiz && q.c === k).length;
     return `<button class="chip-toggle" data-toon="${k}" aria-pressed="${state.cartoons.includes(k)}"><span class="dot" style="background:${c.col}"></span>${c.n} · ${n}</button>`;
   }).join('');
   const rounds = ROUND_OPTIONS.map(r => `<button data-rounds="${r}" aria-pressed="${state.rounds === r}" ${r > max ? 'disabled' : ''}>${r}</button>`).join('');
   return `
   <header class="masthead">
-    <h1>Kviz o crtaćima</h1>
-    <p>${QS.filter(q => q.d !== 1).length} pitanja i još ${QS.filter(q => q.d === 1).length} lakih za najmlađe, iz devet crtaća, po tri ponuđena odgovora. Igrate redom na jednom uređaju, a svi dobijaju pitanja iz istog špila.</p>
+    <h1>${QUIZZES[state.quiz].n}</h1>
+    <p>${poolSize()} pitanja u izabranim oblastima, po tri ponuđena odgovora. Igrate redom na jednom uređaju.</p>
   </header>
   <section class="panel">
     <h2>Ko igra?</h2>
@@ -297,24 +320,37 @@ function viewSetup() {
     <h2>Koliko pitanja po igraču?</h2>
     <div class="seg" role="group" aria-label="Broj pitanja po igraču">${rounds}</div>
     <p class="hint">Ukupno ${totalTurns()} pitanja u ovoj partiji. Izabrani crtaći imaju ${poolSize()} pitanja.</p>
-    <h2>Crtaći</h2>
+    <h2>${QUIZZES[state.quiz].catTitle}</h2>
     <div class="row">${toons}</div>
-    <p class="hint">Dodirnite crtać da ga izbacite iz partije ili vratite.</p>
+    <p class="hint">Dodirnite da izbacite iz partije ili vratite.</p>
   </section>
   <section class="panel">
     <h2>Kako se boduje</h2>
     <ul class="rules">
-      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</span></li>
+      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. ${QUIZZES[state.quiz].rule}</span></li>
       <li><b class="pts">+${STREAK_BONUS}</b><span>bonus za niz: svaki treći tačan odgovor zaredom.</span></li>
       <li><b class="pts">0</b><span>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</span></li>
       <li><b class="pts">½</b><span>pomoć: uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</span></li>
     </ul>
   </section>
-  <div class="row"><button class="btn primary" data-start ${max < 1 ? 'disabled' : ''}>Počni kviz</button></div>`;
+  <div class="row"><button class="btn primary" data-start ${max < 1 ? 'disabled' : ''}>Počni kviz</button><button class="btn" data-home>Promeni kviz</button></div>`;
+}
+
+function viewHome() {
+  const cards = Object.entries(QUIZZES).map(([k, z], i) => {
+    const n = QS.filter(q => quizOf(q) === k).length;
+    return `<button class="ans s${i} quiz" data-quiz="${k}"><span class="shape"></span><span><b>${z.n}</b><small>${z.desc} ${n} pitanja.</small></span></button>`;
+  }).join('');
+  return `
+  <header class="masthead">
+    <h1>Porodični kviz</h1>
+    <p>Izaberite kviz. Igrate redom na jednom uređaju, a pitanja su prilagođena uzrastu igrača.</p>
+  </header>
+  <div class="answers">${cards}</div>`;
 }
 
 function viewPlay() {
-  const c = state.cur, q = QS[c.q], p = current(), toon = CARTOONS[q.c];
+  const c = state.cur, q = QS[c.q], p = current(), toon = cats()[q.c];
   const done = c.picked !== null;
   const correctIdx = c.order.indexOf(0);
   const isRight = done && c.picked === correctIdx;
@@ -378,12 +414,13 @@ function viewEnd() {
   <div class="row">
     <button class="btn primary" data-again>Nova partija</button>
     <button class="btn" data-setup>Promeni igrače</button>
+    <button class="btn" data-home>Drugi kviz</button>
   </div>`;
 }
 
 function render() {
   if (state.phase === 'play' && !state.cur) state.phase = 'end';
-  app.innerHTML = state.phase === 'setup' ? viewSetup() : state.phase === 'play' ? viewPlay() : viewEnd();
+  app.innerHTML = state.phase === 'home' ? viewHome() : state.phase === 'setup' ? viewSetup() : state.phase === 'play' ? viewPlay() : viewEnd();
   save();
 }
 
@@ -404,6 +441,8 @@ app.addEventListener('click', e => {
     if (has && state.cartoons.length === 1) return;
     state.cartoons = has ? state.cartoons.filter(c => c !== d.toon) : [...state.cartoons, d.toon];
   }
+  else if (d.quiz) { state.quiz = d.quiz; state.cartoons = Object.keys(cats()); state.phase = 'setup'; }
+  else if ('home' in d) state.phase = 'home';
   else if ('start' in d) startGame();
   else if (d.answer !== undefined) answer(+d.answer);
   else if ('joker' in d) useJoker();
@@ -425,8 +464,10 @@ function boot(data) {
     saved.players.every(p => LEVELS[p.level]) &&
     (!saved.cur || QS[saved.cur.q]) && Array.isArray(saved.cartoons);
   state = valid ? Object.assign(fresh(), saved) : fresh();
-  state.cartoons = state.cartoons.filter(c => CARTOONS[c]);
-  if (!state.cartoons.length) state.cartoons = Object.keys(CARTOONS);
+  if (valid && !saved.quiz && state.phase === 'setup') state.phase = 'home';
+  if (!QUIZZES[state.quiz]) state.quiz = 'crtaci';
+  state.cartoons = state.cartoons.filter(c => cats()[c]);
+  if (!state.cartoons.length) state.cartoons = Object.keys(cats());
   if (state.phase !== 'setup' && state.players.some(p => typeof p.score !== 'number')) state.phase = 'setup';
   window.claude?.hot?.snapshot(() => state);
   render();
