@@ -468,7 +468,7 @@ function boot(data) {
   if (!QUIZZES[state.quiz]) state.quiz = 'crtaci';
   state.cartoons = state.cartoons.filter(c => cats()[c]);
   if (!state.cartoons.length) state.cartoons = Object.keys(cats());
-  if (state.phase !== 'setup' && state.players.some(p => typeof p.score !== 'number')) state.phase = 'setup';
+  if ((state.phase === 'play' || state.phase === 'end') && state.players.some(p => typeof p.score !== 'number')) state.phase = 'setup';
   window.claude?.hot?.snapshot(() => state);
   render();
 }
