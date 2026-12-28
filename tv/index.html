@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kviz o crtaćima</title>
+<link href="https://fonts.googleapis.com/css?family=Baloo+2:500,700|Lilita+One&subset=latin-ext" rel="stylesheet">
+<style>
+/* TV verzija: samo stari CSS (bez promenljivih, grid-a i clamp-a) da radi u pregledačima televizora. */
+* { -webkit-box-sizing: border-box; box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: #ffd23f;
+  background-image: -webkit-radial-gradient(#f5bd1f 2px, transparent 2.5px);
+  background-image: radial-gradient(#f5bd1f 2px, transparent 2.5px);
+  background-size: 18px 18px;
+  color: #1d1a3a;
+  font-family: "Baloo 2", "Trebuchet MS", Arial, sans-serif;
+  font-size: 22px;
+  line-height: 1.3;
+}
+#app { max-width: 1100px; margin: 0 auto; padding: 20px 24px 48px; }
+h1, h2 { font-family: "Lilita One", "Baloo 2", "Trebuchet MS", Arial, sans-serif; font-weight: normal; margin: 0; }
+h1 { font-size: 2.4em; line-height: 1; margin-bottom: 8px; }
+h2 { font-size: 1.4em; margin-bottom: 10px; }
+p { margin: 0 0 8px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
+.panel { background: #fff; border: 3px solid #1d1a3a; border-radius: 18px; box-shadow: 6px 6px 0 #1d1a3a; padding: 20px 24px; margin-bottom: 20px; }
+.hint { color: #5a5675; font-size: 0.85em; }
+.btn { border: 3px solid #1d1a3a; border-radius: 14px; background: #fff; padding: 8px 18px; font-weight: 700; box-shadow: 4px 4px 0 #1d1a3a; margin: 0 10px 10px 0; }
+.btn.primary { background: #ef476f; color: #fff; font-family: "Lilita One", "Baloo 2", Arial, sans-serif; font-weight: normal; font-size: 1.4em; padding: 12px 28px; }
+.btn.small { padding: 4px 12px; font-size: 0.85em; }
+.btn[disabled], .pill[disabled] { opacity: 0.4; }
+.player { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 2px dashed #d9d6e6; }
+.player input { width: 55%; border: 3px solid #1d1a3a; border-radius: 12px; padding: 6px 12px; font-weight: 700; background: #fffbe9; margin: 0 10px 8px 0; }
+.pill { border: 2px solid #1d1a3a; border-radius: 999px; background: #fff; padding: 3px 14px; font-weight: 700; font-size: 0.85em; margin: 0 6px 8px 0; }
+.pill.on { background: #1d1a3a; color: #fff; }
+.pill.off { opacity: 0.45; text-decoration: line-through; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1d1a3a; margin-right: 8px; vertical-align: middle; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rules li { margin-bottom: 8px; padding-left: 90px; position: relative; }
+.rules b { position: absolute; left: 0; top: -4px; font-family: "Lilita One", Arial, sans-serif; font-weight: normal; font-size: 1.4em; color: #ef476f; }
+.scores { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -5px 14px; }
+.score { -webkit-flex: 1 1 150px; flex: 1 1 150px; margin: 0 5px 8px; background: #fff; border: 3px solid #1d1a3a; border-radius: 14px; padding: 4px 14px; overflow: hidden; }
+.score .pt { float: right; font-family: "Lilita One", Arial, sans-serif; font-size: 1.3em; margin-left: 8px; }
+.score .nm { font-weight: 700; line-height: 1.7; }
+.score.on { background: #1d1a3a; color: #fff; box-shadow: 4px 4px 0 #ef476f; }
+.turn { overflow: hidden; }
+.turn h2 { float: left; font-size: 1.7em; margin-right: 20px; }
+.turn h2 span { color: #ef476f; }
+.turn .hint { float: right; line-height: 2.6; }
+.badge { display: inline-block; border: 2px solid #1d1a3a; border-radius: 999px; padding: 1px 14px 1px 10px; font-weight: 700; font-size: 0.85em; background: #fffbe9; margin-bottom: 10px; }
+.question { font-size: 1.7em; font-weight: 700; line-height: 1.2; margin: 0 0 16px; }
+.ans { display: block; width: 100%; text-align: left; border: 3px solid #1d1a3a; border-radius: 16px; padding: 10px 16px; margin-bottom: 14px; color: #fff; font-size: 1.3em; font-weight: 700; line-height: 1.2; box-shadow: 5px 5px 0 #1d1a3a; }
+.ans .mark { display: inline-block; width: 70px; vertical-align: middle; text-align: center; }
+.ans .txt { display: inline-block; vertical-align: middle; width: 80%; width: calc(100% - 150px); padding-left: 10px; }
+.ans .num { display: inline-block; vertical-align: middle; width: 54px; height: 54px; line-height: 50px; text-align: center; border: 3px solid #fff; border-radius: 12px; font-family: "Lilita One", Arial, sans-serif; font-weight: normal; margin-right: 8px; }
+.s0 { background: #ef476f; }
+.s1 { background: #0a9e8f; }
+.s2 { background: #6c43d6; }
+.shape { display: inline-block; vertical-align: middle; }
+.s0 .shape { width: 48px; height: 48px; background: #fff; border-radius: 50%; }
+.s1 .shape { width: 44px; height: 44px; background: #fff; border-radius: 7px; }
+.s2 .shape { width: 0; height: 0; border-left: 26px solid transparent; border-right: 26px solid transparent; border-bottom: 46px solid #fff; }
+.ans.dim { opacity: 0.35; box-shadow: none; }
+.ans.gone { visibility: hidden; }
+.ans.right { outline: 6px solid #128a4a; outline-offset: 3px; }
+.ans.wrong { background: #8d8a9c; text-decoration: line-through; box-shadow: none; }
+.verdict { border: 3px solid; border-radius: 14px; padding: 8px 16px; font-weight: 700; margin-bottom: 14px; }
+.verdict.good { background: #dcf7e6; border-color: #128a4a; color: #0b5a30; }
+.verdict.bad { background: #ffe1e5; border-color: #c22a3d; color: #8a1626; }
+.podium { list-style: none; margin: 0; padding: 0; }
+.podium li { border: 3px solid #1d1a3a; border-radius: 14px; padding: 8px 16px; background: #fffbe9; margin-bottom: 10px; overflow: hidden; }
+.podium li.first { background: #1d1a3a; color: #fff; box-shadow: 5px 5px 0 #ef476f; }
+.podium .place, .podium .pts { font-family: "Lilita One", Arial, sans-serif; font-size: 1.6em; }
+.podium .place { float: left; width: 60px; }
+.podium .pts { float: right; }
+.podium small { display: block; font-size: 0.8em; opacity: 0.85; }
+.confirm { background: #fffbe9; border: 3px dashed #1d1a3a; border-radius: 14px; padding: 12px 16px; }
+@media (min-width: 1200px) { body { font-size: 28px; } #app { max-width: 1500px; } }
+@media (max-width: 600px) { body { font-size: 18px; } .ans .num { display: none; } .ans .txt { width: calc(100% - 80px); } }
+</style>
+</head>
+<body>
+<div id="app"><div class="panel">Učitavanje kviza…</div></div>
+<script src="../questions.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CARTOONS = {
+    blui: { n: 'Blui', col: '#2f7de1' },
+    barba: { n: 'Barbapape', col: '#f48fb8' },
+    gabi: { n: 'Gabi i kuća lutkica', col: '#c04bd8' },
+    sape: { n: 'Patrolne šape', col: '#d63b2f' },
+    magicni: { n: 'Magični klinci i čarobni ljubimci', col: '#7dd957' },
+    ulica: { n: 'Ulica zagonetki', col: '#1e8a7a' },
+    pepa: { n: 'Pepa Prase', col: '#ffb3c7' },
+    sestre: { n: 'Sestre', col: '#f08a24' },
+    vinks: { n: 'Vinks', col: '#ff5fd2' }
+  };
+  var TOON_KEYS = ['blui', 'barba', 'gabi', 'sape', 'magicni', 'ulica', 'pepa', 'sestre', 'vinks'];
+  var LEVELS = {
+    mladji: { n: 'Mlađi', sub: 'do 6 god.', pref: [1, 2, 3], jokers: 3 },
+    stariji: { n: 'Stariji', sub: '7–11 god.', pref: [2, 3, 1], jokers: 1 },
+    odrasli: { n: 'Odrasli', sub: 'mame i tate', pref: [3, 2, 1], jokers: 0 }
+  };
+  var LEVEL_KEYS = ['mladji', 'stariji', 'odrasli'];
+  var ROUND_OPTIONS = [5, 10, 15, 25];
+  var POINTS = 10, STREAK_EVERY = 3, STREAK_BONUS = 5;
+  var STORE = 'kviz-crtaci-v1';
+  var QS = window.QUESTIONS || [];
+  var app = document.getElementById('app');
+  var state;
+
+  function fresh() {
+    return {
+      phase: 'setup',
+      players: [
+        { name: 'Mlađa sestra', level: 'mladji' },
+        { name: 'Starija sestra', level: 'stariji' },
+        { name: 'Mama', level: 'odrasli' },
+        { name: 'Tata', level: 'odrasli' }
+      ],
+      rounds: 10, cartoons: TOON_KEYS.slice(),
+      used: [], turn: 0, cur: null, lastCartoon: null, confirmQuit: false
+    };
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function has(arr, v) { return arr.indexOf(v) !== -1; }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function poolSize() {
+    var n = 0;
+    for (var i = 0; i < QS.length; i++) if (has(state.cartoons, QS[i].c)) n++;
+    return n;
+  }
+  function maxRounds() { return Math.floor(poolSize() / state.players.length); }
+  function fixRounds() {
+    var max = maxRounds(), best = 0, ok = false;
+    for (var i = 0; i < ROUND_OPTIONS.length; i++) {
+      if (ROUND_OPTIONS[i] <= max) { best = ROUND_OPTIONS[i]; if (ROUND_OPTIONS[i] === state.rounds) ok = true; }
+    }
+    if (!ok) state.rounds = best || Math.max(1, max);
+  }
+  function totalTurns() { return state.players.length * state.rounds; }
+  function current() { return state.players[state.turn % state.players.length]; }
+  function plural(n) { return (n % 10 === 1 && n % 100 !== 11) ? 'poen' : 'poena'; }
+
+  function startGame() {
+    fixRounds();
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      p.name = String(p.name).replace(/^\s+|\s+$/g, '') || 'Igrač ' + (i + 1);
+      p.score = 0; p.streak = 0; p.right = 0; p.asked = 0; p.jokers = LEVELS[p.level].jokers;
+    }
+    state.phase = 'play'; state.used = []; state.turn = 0; state.lastCartoon = null; state.confirmQuit = false;
+    drawQuestion();
+  }
+  function drawQuestion() {
+    var p = current(), pref = LEVELS[p.level].pref, pick = null;
+    for (var k = 0; k < pref.length && pick === null; k++) {
+      var c = [], other = [];
+      for (var i = 0; i < QS.length; i++) {
+        if (QS[i].d !== pref[k] || has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
+        c.push(i);
+        if (QS[i].c !== state.lastCartoon) other.push(i);
+      }
+      if (other.length) c = other;
+      if (c.length) pick = c[rand(c.length)];
+    }
+    if (pick === null) { state.phase = 'end'; state.cur = null; return; }
+    state.cur = { q: pick, order: shuffle([0, 1, 2]), picked: null, hidden: null, bonus: 0 };
+  }
+  function answer(i) {
+    var c = state.cur, p = current();
+    if (!c || c.picked !== null || c.hidden === i) return false;
+    c.picked = i; p.asked++;
+    state.used.push(c.q);
+    state.lastCartoon = QS[c.q].c;
+    if (c.order[i] === 0) {
+      p.right++; p.score += POINTS; p.streak++;
+      if (p.streak % STREAK_EVERY === 0) { p.score += STREAK_BONUS; c.bonus = STREAK_BONUS; }
+    } else p.streak = 0;
+    return true;
+  }
+  function useJoker() {
+    var c = state.cur, p = current();
+    if (!c || c.picked !== null || c.hidden !== null || p.jokers < 1) return;
+    var wrong = [];
+    for (var i = 0; i < 3; i++) if (c.order[i] !== 0) wrong.push(i);
+    c.hidden = wrong[rand(2)];
+    p.jokers--;
+  }
+  function next() {
+    state.turn++; state.confirmQuit = false;
+    if (state.turn >= totalTurns()) { state.phase = 'end'; state.cur = null; }
+    else drawQuestion();
+  }
+
+  function viewSetup() {
+    fixRounds();
+    var max = maxRounds(), h = '', i, k;
+    h += '<h1>Kviz o crtaćima</h1><p>' + QS.length + ' pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svako dobija pitanja za svoj uzrast.</p>';
+    h += '<div class="panel"><h2>Ko igra?</h2>';
+    for (i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      h += '<div class="player"><input id="player-name-' + i + '" data-name="' + i + '" value="' + esc(p.name) + '" maxlength="18">';
+      h += '<button class="btn small" data-act="remove" data-v="' + i + '"' + (state.players.length < 2 ? ' disabled' : '') + '>Ukloni</button><br>';
+      for (k = 0; k < LEVEL_KEYS.length; k++) {
+        var l = LEVELS[LEVEL_KEYS[k]];
+        h += '<button class="pill' + (p.level === LEVEL_KEYS[k] ? ' on' : '') + '" data-act="level" data-v="' + i + ':' + LEVEL_KEYS[k] + '">' + l.n + ' · ' + l.sub + '</button>';
+      }
+      h += '</div>';
+    }
+    h += '<button class="btn small" data-act="add"' + (state.players.length >= 6 ? ' disabled' : '') + '>Dodaj igrača</button></div>';
+    h += '<div class="panel"><h2>Koliko pitanja po igraču?</h2>';
+    for (i = 0; i < ROUND_OPTIONS.length; i++) {
+      var r = ROUND_OPTIONS[i];
+      h += '<button class="pill' + (state.rounds === r ? ' on' : '') + '" data-act="rounds" data-v="' + r + '"' + (r > max ? ' disabled' : '') + '>' + r + '</button>';
+    }
+    h += '<p class="hint">Ukupno ' + totalTurns() + ' pitanja u ovoj partiji.</p><h2>Crtaći</h2>';
+    for (i = 0; i < TOON_KEYS.length; i++) {
+      var t = CARTOONS[TOON_KEYS[i]];
+      h += '<button class="pill' + (has(state.cartoons, TOON_KEYS[i]) ? '' : ' off') + '" data-act="toon" data-v="' + TOON_KEYS[i] + '"><span class="dot" style="background:' + t.col + '"></span>' + t.n + '</button>';
+    }
+    h += '<p class="hint">Izaberite crtać da ga izbacite iz partije ili vratite.</p></div>';
+    h += '<div class="panel"><h2>Kako se boduje</h2><ul class="rules">' +
+      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Mlađi dobijaju laka pitanja, stariji srednja, a odrasli teška.</li>' +
+      '<li><b>+' + STREAK_BONUS + '</b>bonus za niz: svaki treći tačan odgovor zaredom.</li>' +
+      '<li><b>0</b>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</li>' +
+      '<li><b>½</b>pomoć uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</li></ul></div>';
+    h += '<button class="btn primary" id="main-btn" data-act="start"' + (max < 1 ? ' disabled' : '') + '>Počni kviz</button>';
+    return h;
+  }
+
+  function viewPlay() {
+    var c = state.cur, q = QS[c.q], p = current(), toon = CARTOONS[q.c];
+    var done = c.picked !== null, correctIdx = c.order.indexOf(0), i, h = '<div class="scores">';
+    for (i = 0; i < state.players.length; i++) {
+      h += '<div class="score' + (i === state.turn % state.players.length ? ' on' : '') + '"><span class="pt">' + state.players[i].score + '</span><span class="nm">' + esc(state.players[i].name) + '</span></div>';
+    }
+    h += '</div><div class="panel"><div class="turn"><h2>Na potezu: <span>' + esc(p.name) + '</span></h2><span class="hint">Pitanje ' + (state.turn + 1) + ' od ' + totalTurns() + '</span></div>';
+    h += '<span class="badge"><span class="dot" style="background:' + toon.col + '"></span>' + toon.n + '</span>';
+    h += '<p class="question">' + esc(q.q) + '</p>';
+    for (i = 0; i < 3; i++) {
+      var cls = 'ans s' + i;
+      if (c.hidden === i) cls += ' gone';
+      if (done) cls += i === correctIdx ? ' right' : (i === c.picked ? ' wrong' : ' dim');
+      h += '<button class="' + cls + '" data-act="answer" data-v="' + i + '"' + (done || c.hidden === i ? ' disabled' : '') + '><span class="num">' + (i + 1) + '</span><span class="mark"><span class="shape"></span></span><span class="txt">' + esc(q.a[c.order[i]]) + '</span></button>';
+    }
+    if (!done) {
+      if (p.jokers > 0 && c.hidden === null) h += '<button class="btn small" data-act="joker">Pomoć: ukloni jedan pogrešan (još ' + p.jokers + ')</button>';
+      h += '<span class="hint">Niz: ' + p.streak + ' zaredom. Na daljinskom: tasteri 1, 2 i 3.</span>';
+    } else {
+      if (c.picked === correctIdx) h += '<div class="verdict good">Tačno! +' + POINTS + ' ' + plural(POINTS) + (c.bonus ? ' i još +' + c.bonus + ' za niz od ' + p.streak : '') + '.</div>';
+      else h += '<div class="verdict bad">Nije tačno. Tačan odgovor: ' + esc(q.a[0]) + '.</div>';
+      h += '<button class="btn primary" id="main-btn" data-act="next">' + (state.turn + 1 >= totalTurns() ? 'Pogledaj rezultate' : 'Sledeće pitanje') + '</button>';
+    }
+    h += '</div>';
+    if (state.confirmQuit) h += '<div class="confirm"><p>Da završimo partiju sada i pogledamo rezultate?</p><button class="btn small" data-act="quitYes">Završi</button><button class="btn small" data-act="quitNo">Nastavi igru</button></div>';
+    else h += '<button class="btn small" data-act="quit">Završi partiju</button>';
+    return h;
+  }
+
+  function viewEnd() {
+    var ranked = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+    var top = ranked[0].score, names = [], rows = '', place = 0, prev = null, i;
+    for (i = 0; i < ranked.length; i++) {
+      var p = ranked[i];
+      if (p.score === top) names.push(esc(p.name));
+      if (p.score !== prev) { place = i + 1; prev = p.score; }
+      rows += '<li class="' + (place === 1 ? 'first' : '') + '"><span class="place">' + place + '.</span><span class="pts">' + p.score + '</span><b>' + esc(p.name) + '</b><small>' + p.right + ' tačnih od ' + p.asked + '</small></li>';
+    }
+    var head = names.length > 1 ? 'Nerešeno! Pobednici: ' + names.join(' i ') : 'Pobednik: ' + names[0] + '!';
+    return '<h1>' + head + '</h1><p>Sa ' + top + ' ' + plural(top) + ' na vrhu table.</p>' +
+      '<div class="panel"><h2>Konačan poredak</h2><ol class="podium">' + rows + '</ol></div>' +
+      '<button class="btn primary" id="main-btn" data-act="again">Nova partija</button><button class="btn" data-act="setup">Promeni igrače</button>';
+  }
+
+  function render(focusMain) {
+    if (state.phase === 'play' && !state.cur) state.phase = 'end';
+    app.innerHTML = state.phase === 'setup' ? viewSetup() : state.phase === 'play' ? viewPlay() : viewEnd();
+    save();
+    if (focusMain) {
+      var b = document.getElementById('main-btn') || app.querySelector('.ans:not([disabled])');
+      if (b) try { b.focus(); } catch (e) {}
+    }
+  }
+
+  function act(a, v) {
+    var parts;
+    if (a === 'level') { parts = v.split(':'); state.players[+parts[0]].level = parts[1]; }
+    else if (a === 'remove') state.players.splice(+v, 1);
+    else if (a === 'add') state.players.push({ name: 'Igrač ' + (state.players.length + 1), level: 'stariji' });
+    else if (a === 'rounds') state.rounds = +v;
+    else if (a === 'toon') {
+      var idx = state.cartoons.indexOf(v);
+      if (idx !== -1) { if (state.cartoons.length === 1) return; state.cartoons.splice(idx, 1); }
+      else state.cartoons.push(v);
+    }
+    else if (a === 'start' || a === 'again') startGame();
+    else if (a === 'answer') { if (!answer(+v)) return; }
+    else if (a === 'joker') useJoker();
+    else if (a === 'next') next();
+    else if (a === 'quit') state.confirmQuit = true;
+    else if (a === 'quitNo') state.confirmQuit = false;
+    else if (a === 'quitYes') { state.phase = 'end'; state.cur = null; }
+    else if (a === 'setup') state.phase = 'setup';
+    else return;
+    var jump = a === 'start' || a === 'again' || a === 'next' || a === 'answer' || a === 'quitYes';
+    render(jump);
+    if (a === 'start' || a === 'again' || a === 'next') window.scrollTo(0, 0);
+  }
+
+  app.addEventListener('input', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-name');
+    if (i !== null && i !== undefined) { state.players[+i].name = e.target.value; save(); }
+  });
+  app.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== app && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+    if (!el || el === app || el.disabled) return;
+    act(el.getAttribute('data-act'), el.getAttribute('data-v'));
+  });
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode, inInput = e.target && e.target.tagName === 'INPUT';
+    if (state.phase === 'play' && !inInput) {
+      var n = k >= 49 && k <= 51 ? k - 49 : (k >= 97 && k <= 99 ? k - 97 : -1);
+      if (n !== -1) { act('answer', String(n)); e.preventDefault(); return; }
+    }
+    if (k === 38 || k === 40 || ((k === 37 || k === 39) && !inInput)) {
+      var all = app.querySelectorAll('button:not([disabled]), input'), list = [], i, at = -1;
+      for (i = 0; i < all.length; i++) { if (all[i].className.indexOf('gone') === -1) list.push(all[i]); }
+      for (i = 0; i < list.length; i++) if (list[i] === document.activeElement) at = i;
+      if (!list.length) return;
+      var step = (k === 38 || k === 37) ? -1 : 1;
+      var to = at === -1 ? 0 : (at + step + list.length) % list.length;
+      list[to].focus();
+      e.preventDefault();
+    }
+  });
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  var valid = saved && saved.players && saved.players.length && saved.cartoons && saved.cartoons.length && (!saved.cur || QS[saved.cur.q]);
+  if (valid) {
+    for (var i = 0; i < saved.players.length; i++) {
+      if (!LEVELS[saved.players[i].level]) valid = false;
+      if (saved.phase !== 'setup' && typeof saved.players[i].score !== 'number') valid = false;
+    }
+  }
+  state = valid ? saved : fresh();
+  if (!QS.length) app.innerHTML = '<div class="panel">Pitanja nisu učitana. Osvežite stranicu.</div>';
+  else render(true);
+})();
+</script>
+</body>
+</html>
