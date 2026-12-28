@@ -336,5 +336,85 @@ window.QUESTIONS = [
   { c: 'pepa', d: 3, q: 'Kuda porodica vodi Džordža za rođendan?', a: ['U muzej, u sobu sa dinosaurusima', 'U cirkus', 'U bioskop'] },
   { c: 'pepa', d: 3, q: 'Gde na kraju pronađu baterijsku lampu kad nestane struje?', a: ['U kuhinjskoj fioci', 'U podrumu', 'U dečjoj sobi'] },
   { c: 'pepa', d: 3, q: 'Kako Pepa najzad uspe da zazviždi?', a: ['Duvajući u vruć kolačić', 'Duvajući u vruću supu', 'Duvajući svećice'] },
-  { c: 'pepa', d: 3, q: 'Pepa zaboravi medu na pikniku. Ko joj ga vrati?', a: ['Zoi Zebra i njen tata', 'Suzi Ovca i njena mama', 'Gospođa Zeka'] }
+  { c: 'pepa', d: 3, q: 'Pepa zaboravi medu na pikniku. Ko joj ga vrati?', a: ['Zoi Zebra i njen tata', 'Suzi Ovca i njena mama', 'Gospođa Zeka'] },
+
+  // ================= LAKA PITANJA (d: 1): dobijaju ih samo mlađi igrači =================
+
+  // ---------- Blui ----------
+  { c: 'blui', d: 1, q: 'Koja životinja je Blui?', a: ['Pas', 'Mačka', 'Zec'] },
+  { c: 'blui', d: 1, q: 'Koje je boje Blui?', a: ['Plave', 'Crvene', 'Zelene'] },
+  { c: 'blui', d: 1, q: 'Kako se zove Bluina mlađa sestra?', a: ['Bingo', 'Pepa', 'Skaj'] },
+  { c: 'blui', d: 1, q: 'Koje je boje Bingo?', a: ['Narandžaste', 'Plave', 'Zelene'] },
+  { c: 'blui', d: 1, q: 'Kako se zove Bluin tata?', a: ['Bandit', 'Bingo', 'Čili'] },
+  { c: 'blui', d: 1, q: 'Kako se zove Bluina mama?', a: ['Čili', 'Bingo', 'Bandit'] },
+  { c: 'blui', d: 1, q: 'Ko je starija, Blui ili Bingo?', a: ['Blui', 'Bingo', 'Iste su'] },
+  { c: 'blui', d: 1, q: 'Šta Blui i Bingo najviše vole da rade?', a: ['Da se igraju', 'Da spavaju', 'Da peru sudove'] },
+  { c: 'blui', d: 1, q: 'Šta je Bingo Blui?', a: ['Sestra', 'Mama', 'Baka'] },
+
+  // ---------- Pepa Prase ----------
+  { c: 'pepa', d: 1, q: 'Koja životinja je Pepa?', a: ['Prase', 'Ovca', 'Krava'] },
+  { c: 'pepa', d: 1, q: 'Kako se zove Pepin mlađi brat?', a: ['Džordž', 'Bingo', 'Čejs'] },
+  { c: 'pepa', d: 1, q: 'Šta Pepa najviše voli da radi?', a: ['Da skače po blatnjavim barama', 'Da sprema sobu', 'Da spava'] },
+  { c: 'pepa', d: 1, q: 'Koja je Džordžova omiljena igračka?', a: ['Dinosaurus', 'Autić', 'Lopta'] },
+  { c: 'pepa', d: 1, q: 'Koje je boje Pepina haljina?', a: ['Crvene', 'Plave', 'Zelene'] },
+  { c: 'pepa', d: 1, q: 'Koja životinja je Pepina drugarica Suzi?', a: ['Ovca', 'Mačka', 'Patka'] },
+  { c: 'pepa', d: 1, q: 'Koja životinja je Pepina drugarica Rebeka?', a: ['Zeka', 'Krava', 'Slon'] },
+  { c: 'pepa', d: 1, q: 'Kako Džordž kaže kad se igra dinosaurusom?', a: ['Grrr!', 'Mjau!', 'Kva-kva!'] },
+  { c: 'pepa', d: 1, q: 'Ko u Pepinoj porodici nosi naočare?', a: ['Tata Prase', 'Džordž', 'Pepa'] },
+
+  // ---------- Patrolne šape ----------
+  { c: 'sape', d: 1, q: 'Kako se zove dečak koji vodi Patrolne šape?', a: ['Rajder', 'Džordž', 'Bandit'] },
+  { c: 'sape', d: 1, q: 'Koja kuca je policajac?', a: ['Čejs', 'Maršal', 'Skaj'] },
+  { c: 'sape', d: 1, q: 'Koja kuca je vatrogasac?', a: ['Maršal', 'Čejs', 'Skaj'] },
+  { c: 'sape', d: 1, q: 'Koja kuca leti helikopterom?', a: ['Skaj', 'Rabl', 'Maršal'] },
+  { c: 'sape', d: 1, q: 'Koja kuca ima crne tačke po sebi?', a: ['Maršal', 'Čejs', 'Skaj'] },
+  { c: 'sape', d: 1, q: 'Šta vozi Rabl?', a: ['Bager', 'Helikopter', 'Čamac'] },
+  { c: 'sape', d: 1, q: 'Koje boje je Skajina oprema?', a: ['Roze', 'Plave', 'Zelene'] },
+  { c: 'sape', d: 1, q: 'Koje boje je Čejsova oprema?', a: ['Plave', 'Roze', 'Žute'] },
+  { c: 'sape', d: 1, q: 'Koje boje je Maršalova oprema?', a: ['Crvene', 'Zelene', 'Roze'] },
+
+  // ---------- Gabi i kuća lutkica ----------
+  { c: 'gabi', d: 1, q: 'Na koju životinju liči maca Pandiša?', a: ['Na pandu', 'Na zeku', 'Na lava'] },
+  { c: 'gabi', d: 1, q: 'Šta Gabi nosi na glavi?', a: ['Mačje uši', 'Krunu', 'Šešir'] },
+  { c: 'gabi', d: 1, q: 'Koje životinje žive u Gabinoj kući lutkica?', a: ['Mace', 'Kuce', 'Ptice'] },
+  { c: 'gabi', d: 1, q: 'Šta Gabi dobija na početku svake epizode?', a: ['Paket iznenađenja', 'Tortu', 'Balon'] },
+  { c: 'gabi', d: 1, q: 'Šta je Macarena?', a: ['Maca sirena', 'Maca gusar', 'Maca kuvar'] },
+  { c: 'gabi', d: 1, q: 'Šta najviše voli DJ Macan?', a: ['Muziku', 'Spavanje', 'Kupanje'] },
+  { c: 'gabi', d: 1, q: 'Gde Mijaufin pravi poslastice?', a: ['U kuhinji', 'U kupatilu', 'U bašti'] },
+  { c: 'gabi', d: 1, q: 'Šta se desi sa Gabi kad ulazi u kuću lutkica?', a: ['Postane sasvim mala', 'Postane ogromna', 'Postane nevidljiva'] },
+
+  // ---------- Barbapape ----------
+  { c: 'barba', d: 1, q: 'Koje je boje Barbapapa?', a: ['Roze', 'Plave', 'Žute'] },
+  { c: 'barba', d: 1, q: 'Koje je boje Barbamama?', a: ['Crne', 'Bele', 'Crvene'] },
+  { c: 'barba', d: 1, q: 'Koje je boje Barbalala?', a: ['Zelene', 'Roze', 'Crne'] },
+  { c: 'barba', d: 1, q: 'Koje je boje Barbabravo?', a: ['Crvene', 'Zelene', 'Crne'] },
+  { c: 'barba', d: 1, q: 'Koje je boje Barbazo?', a: ['Žute', 'Roze', 'Crne'] },
+  { c: 'barba', d: 1, q: 'Koje je boje Barbabroj?', a: ['Plave', 'Roze', 'Crne'] },
+  { c: 'barba', d: 1, q: 'Šta Barbapape mogu da urade sa svojim telom?', a: ['Da promene oblik', 'Da postanu nevidljive', 'Da bljuju vatru'] },
+  { c: 'barba', d: 1, q: 'Šta najviše voli Barbalala?', a: ['Muziku', 'Fudbal', 'Spavanje'] },
+
+  // ---------- Magični klinci i čarobni ljubimci ----------
+  { c: 'magicni', d: 1, q: 'Kako se zovu dvoje glavnih klinaca?', a: ['Anet i Klarion', 'Pepa i Džordž', 'Blui i Bingo'] },
+  { c: 'magicni', d: 1, q: 'Koga leče Anet i Klarion?', a: ['Čarobne životinje', 'Pokvarene robote', 'Igračke'] },
+  { c: 'magicni', d: 1, q: 'Šta Anet i Klarion umeju?', a: ['Da čaraju', 'Da voze kamion', 'Da dišu pod vodom'] },
+  { c: 'magicni', d: 1, q: 'Šta ume Anetin ljubimac Emilios?', a: ['Da leti', 'Da vozi bicikl', 'Da kuva'] },
+  { c: 'magicni', d: 1, q: 'Ko uči Anet i Klariona da leče životinje?', a: ['Doktorka Talon', 'Mama Prase', 'Rajder'] },
+  { c: 'magicni', d: 1, q: 'Šta su Anet i Klarion kad porastu?', a: ['Čarobni veterinari', 'Vatrogasci', 'Pekari'] },
+
+  // ---------- Ulica zagonetki ----------
+  { c: 'ulica', d: 1, q: 'Koja životinja je Klever?', a: ['Hrčak', 'Slon', 'Krava'] },
+  { c: 'ulica', d: 1, q: 'Šta je Klever?', a: ['Detektivka', 'Kuvarica', 'Pevačica'] },
+  { c: 'ulica', d: 1, q: 'Ko je Bro?', a: ['Kleverin brat', 'Kleverin tata', 'Kleverin deda'] },
+  { c: 'ulica', d: 1, q: 'Šta Klever rešava?', a: ['Zagonetke', 'Zadatke iz matematike', 'Slagalice od kocki'] },
+
+  // ---------- Sestre ----------
+  { c: 'sestre', d: 1, q: 'Kako se zovu sestre iz crtaća Sestre?', a: ['Vendi i Marin', 'Blui i Bingo', 'Pepa i Suzi'] },
+  { c: 'sestre', d: 1, q: 'Koja sestra je starija?', a: ['Vendi', 'Marin', 'Iste su'] },
+  { c: 'sestre', d: 1, q: 'Koliko sestara ima u crtaću Sestre?', a: ['Dve', 'Tri', 'Pet'] },
+
+  // ---------- Vinks ----------
+  { c: 'vinks', d: 1, q: 'Šta su Vinks devojke?', a: ['Vile', 'Sirene', 'Gusarke'] },
+  { c: 'vinks', d: 1, q: 'Šta Vinks vile imaju na leđima?', a: ['Krila', 'Rančeve', 'Repove'] },
+  { c: 'vinks', d: 1, q: 'Koja životinja je Kiko?', a: ['Zeka', 'Maca', 'Kuca'] },
+  { c: 'vinks', d: 1, q: 'Koje je boje Blumina kosa?', a: ['Narandžasto-crvene', 'Plave', 'Zelene'] }
 ];

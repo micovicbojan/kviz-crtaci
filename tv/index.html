@@ -165,11 +165,11 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     drawQuestion();
   }
   function drawQuestion() {
-    var c = [], all = [], other = [], pick = null, skip = LEVELS[current().level].skip || [], i;
+    var c = [], all = [], other = [], pick = null, skip = LEVELS[current().level].skip || [], easy = current().level === 'mladji', i;
     for (i = 0; i < QS.length; i++) {
       if (has(state.used, i) || !has(state.cartoons, QS[i].c)) continue;
       all.push(i);
-      if (!has(skip, QS[i].c)) c.push(i);
+      if (!has(skip, QS[i].c) && (QS[i].d === 1) === easy) c.push(i);
     }
     if (!c.length) c = all;
     for (i = 0; i < c.length; i++) if (QS[c[i]].c !== state.lastCartoon) other.push(c[i]);
@@ -207,7 +207,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
   function viewSetup() {
     fixRounds();
     var max = maxRounds(), h = '', i, k;
-    h += '<h1>Kviz o crtaćima</h1><p>' + QS.length + ' pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svi dobijaju pitanja iz istog špila.</p>';
+    h += '<h1>Kviz o crtaćima</h1><p>300 pitanja i još ' + (QS.length - 300) + ' lakih za najmlađe, iz devet crtaća, po tri ponuđena odgovora. Igrate redom, a svi dobijaju pitanja iz istog špila.</p>';
     h += '<div class="panel"><h2>Ko igra?</h2>';
     for (i = 0; i < state.players.length; i++) {
       var p = state.players[i];
@@ -232,7 +232,7 @@ button:focus, input:focus { outline: 6px solid #2f7de1; outline-offset: 3px; }
     }
     h += '<p class="hint">Izaberite crtać da ga izbacite iz partije ili vratite.</p></div>';
     h += '<div class="panel"><h2>Kako se boduje</h2><ul class="rules">' +
-      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Pitanja su iste težine za sve. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</li>' +
+      '<li><b>+' + POINTS + '</b>za svaki tačan odgovor. Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</li>' +
       '<li><b>+' + STREAK_BONUS + '</b>bonus za niz: svaki treći tačan odgovor zaredom.</li>' +
       '<li><b>0</b>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</li>' +
       '<li><b>½</b>pomoć uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</li></ul></div>';

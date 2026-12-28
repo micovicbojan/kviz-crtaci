@@ -231,7 +231,8 @@ function drawQuestion() {
   const p = current();
   const pool = QS.map((q, i) => i).filter(i => !state.used.includes(i) && state.cartoons.includes(QS[i].c));
   const skip = LEVELS[p.level].skip || [];
-  const mine = pool.filter(i => !skip.includes(QS[i].c));
+  const easy = p.level === 'mladji';
+  const mine = pool.filter(i => !skip.includes(QS[i].c) && (QS[i].d === 1) === easy);
   const base = mine.length ? mine : pool;
   const other = base.filter(i => QS[i].c !== state.lastCartoon);
   const c = other.length ? other : base;
@@ -285,7 +286,7 @@ function viewSetup() {
   return `
   <header class="masthead">
     <h1>Kviz o crtaćima</h1>
-    <p>${QS.length} pitanja iz devet crtaća, po tri ponuđena odgovora. Igrate redom na jednom uređaju, a svi dobijaju pitanja iz istog špila.</p>
+    <p>${QS.filter(q => q.d !== 1).length} pitanja i još ${QS.filter(q => q.d === 1).length} lakih za najmlađe, iz devet crtaća, po tri ponuđena odgovora. Igrate redom na jednom uređaju, a svi dobijaju pitanja iz istog špila.</p>
   </header>
   <section class="panel">
     <h2>Ko igra?</h2>
@@ -303,7 +304,7 @@ function viewSetup() {
   <section class="panel">
     <h2>Kako se boduje</h2>
     <ul class="rules">
-      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Pitanja su iste težine za sve. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</span></li>
+      <li><b class="pts">+${POINTS}</b><span>za svaki tačan odgovor. Mlađi (do 6 god.) dobijaju laka pitanja, ostali teža. Stariji (7–11 god.) ne dobijaju pitanja iz crtaća Blui, Pepa Prase i Patrolne šape.</span></li>
       <li><b class="pts">+${STREAK_BONUS}</b><span>bonus za niz: svaki treći tačan odgovor zaredom.</span></li>
       <li><b class="pts">0</b><span>za pogrešan odgovor. Poeni se ne oduzimaju, ali se niz prekida.</span></li>
       <li><b class="pts">½</b><span>pomoć: uklanja jedan pogrešan odgovor. Mlađi imaju 3 pomoći, stariji 1, odrasli nijednu.</span></li>
